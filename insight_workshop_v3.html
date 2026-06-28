@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>インサイト探索ワーク</title>
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --card:#fffdf8;
+    --ink:#2b2724;
+    --sub:#8a8178;
+    --line:#e3ddd1;
+    --accent:#3a7d8c;
+    --accent-soft:#e4f0f2;
+    --warn:#b5743a;
+    --warn-soft:#f6ead9;
+    --shadow:0 2px 14px rgba(60,50,40,.07);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.8;
+    font-size:17px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 80px;}
+  header.head{margin-bottom:22px;}
+  .kicker{
+    font-size:13px;letter-spacing:.14em;color:var(--accent);
+    font-weight:700;text-transform:uppercase;margin-bottom:6px;
+  }
+  h1{font-size:28px;margin:0 0 8px;letter-spacing:.01em;}
+  .lead{font-size:16px;color:var(--sub);margin:0;}
+
+  .intro-note{
+    font-size:15px;color:#6a4a25;background:var(--warn-soft);
+    border-radius:10px;padding:14px 16px;margin:22px 0 24px;border-left:3px solid var(--warn);
+  }
+
+  .modebadge{
+    font-size:14px;font-weight:700;border-radius:9px;padding:11px 15px;margin:0 0 20px;
+    display:flex;gap:8px;align-items:center;
+  }
+  .modebadge.shared{background:var(--accent-soft);color:#22606e;border:1px solid #bcdde2;}
+  .modebadge.local{background:#f3efe6;color:#7a6a52;border:1px solid var(--line);}
+  .modebadge .ic{font-size:16px;}
+
+  .controlbar{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 16px;margin:0 0 20px;
+    box-shadow:var(--shadow);
+  }
+  .controlbar label.nm{font-size:15px;font-weight:700;white-space:nowrap;}
+  .controlbar input.name{
+    flex:1;min-width:130px;font-size:17px;padding:10px 13px;
+    border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);
+  }
+  .toggle{
+    display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub);
+    white-space:nowrap;cursor:pointer;user-select:none;
+  }
+  .switch{
+    position:relative;width:42px;height:23px;background:var(--line);
+    border-radius:20px;transition:.25s;flex-shrink:0;
+  }
+  .switch::after{
+    content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;
+    background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle input{display:none;}
+  .toggle input:checked + .switch{background:var(--accent);}
+  .toggle input:checked + .switch::after{transform:translateX(19px);}
+  .controlbar .hint{font-size:13px;color:var(--sub);flex-basis:100%;margin-top:-2px;}
+
+  .progress{display:flex;gap:6px;margin-bottom:24px;}
+  .progress .dot{flex:1;height:5px;border-radius:3px;background:var(--line);transition:.3s;}
+  .progress .dot.done{background:var(--accent);}
+
+  .q{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px 20px 22px;margin-bottom:22px;
+    box-shadow:var(--shadow);
+  }
+  .q .qnum{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.08em;margin-bottom:8px;}
+  .q .scenario{font-size:17px;margin:0 0 12px;}
+  .q .gap{
+    background:var(--warn-soft);border-left:3px solid var(--warn);
+    padding:11px 14px;border-radius:0 8px 8px 0;font-size:15px;margin:0 0 14px;color:#6a4a25;
+  }
+  .q .ask{font-size:16px;font-weight:700;margin:0 0 10px;}
+  .q .hintbox{
+    font-size:14px;color:var(--sub);background:#faf7f0;
+    border:1px dashed var(--line);border-radius:9px;padding:11px 13px;margin:0 0 12px;
+  }
+  .q .hintbox.hidden{display:none;}
+  .q textarea{
+    width:100%;min-height:104px;font-family:inherit;font-size:16.5px;line-height:1.7;
+    padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    color:var(--ink);resize:vertical;
+  }
+  .q textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+
+  .share-choice{
+    display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--sub);
+    cursor:pointer;user-select:none;
+  }
+  .share-choice .switch{width:38px;height:21px;}
+  .share-choice .switch::after{width:17px;height:17px;}
+  .share-choice input:checked + .switch::after{transform:translateX(17px);}
+  .share-choice .lbl{font-weight:700;color:var(--ink);}
+  .share-choice .lbl .state{color:var(--accent);}
+
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;}
+  button.submit{
+    background:var(--accent);color:#fff;border:none;border-radius:9px;
+    padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit;
+  }
+  button.submit:hover{filter:brightness(1.07);}
+  button.submit:disabled{background:#bfc8c9;cursor:default;}
+  .savednote{font-size:14px;color:var(--accent);font-weight:700;display:none;}
+  .savednote.show{display:inline;}
+
+  .reveal{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px;display:none;}
+  .reveal.show{display:block;}
+  .reveal h4{font-size:13px;letter-spacing:.06em;color:var(--sub);margin:0 0 10px;font-weight:700;}
+  .ans{
+    background:#faf7f0;border:1px solid var(--line);border-radius:10px;
+    padding:11px 14px;margin-bottom:9px;
+  }
+  .ans .who{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:3px;}
+  .ans .txt{font-size:15px;white-space:pre-wrap;color:var(--ink);}
+  .ans.mine{border-color:var(--accent);background:var(--accent-soft);}
+  .ans .privateflag{font-size:12px;color:var(--sub);font-weight:400;font-style:italic;}
+  .locked{font-size:14px;color:var(--sub);font-style:italic;}
+
+  .footer-tools{display:flex;gap:10px;justify-content:center;margin-top:30px;flex-wrap:wrap;}
+  .footer-tools button{
+    background:transparent;border:1px solid var(--line);color:var(--sub);
+    border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit;
+  }
+  .footer-tools button:hover{border-color:var(--accent);color:var(--accent);}
+  .status{text-align:center;font-size:13px;color:var(--sub);margin-top:14px;min-height:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="kicker">Design Thinking</div>
+    <h1>インサイト探索ワーク</h1>
+    <p class="lead">「言葉」と「行動」のズレから、本人も気づいていない本音を推理する練習です。</p>
+  </header>
+
+  <div class="intro-note">
+    各問、消費者の「言っていること」と「やっていること」が食い違います。その裏にどんな本音（インサイト）が隠れているか、あなたの言葉で書いてください。<br>
+    <strong>自分が回答を送信すると、その問題の「共有された」回答が見えるようになります。</strong>先に他の人の答えは見られません。
+  </div>
+
+  <div class="modebadge" id="modebadge"></div>
+
+  <div class="controlbar">
+    <label class="nm" for="username">なまえ</label>
+    <input id="username" class="name" type="text" placeholder="例：くらげ" maxlength="20" autocomplete="off">
+    <label class="toggle">
+      <input type="checkbox" id="hintToggle" checked>
+      <span class="switch"></span>
+      <span>考えるとっかかりを表示</span>
+    </label>
+    <div class="hint">ヒントなしで挑戦したいときはトグルをOFFに。回答ごとに「共有する／しない」も選べます。</div>
+  </div>
+
+  <div class="progress" id="progress"></div>
+  <div id="questions"></div>
+
+  <div class="footer-tools">
+    <button id="refreshBtn">他の人の回答を再読込</button>
+    <button id="resetBtn">自分の回答をリセット</button>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+/* ===========================================================
+   ストレージ抽象化レイヤー
+   - claude.ai で公開（publish）された環境では window.storage が
+     存在し、shared=true で「全員共有」ストレージが使える。
+   - ローカルでファイルを開いた場合は window.storage が無いので
+     自動で localStorage にフォールバックする（＝この端末だけで保存）。
+   どちらでも同じ get/set/delete/list の API で動く。
+   =========================================================== */
+const HAS_REMOTE = !!(window.storage && typeof window.storage.set === "function");
+
+const LS_PREFIX = "insight_ws3::";          // localStorage 用の名前空間
+function lsKey(shared, key){ return LS_PREFIX + (shared ? "pub::" : "self::") + key; }
+
+const Store = {
+  async get(key, shared){
+    if(HAS_REMOTE){ return await window.storage.get(key, shared); }
+    const v = localStorage.getItem(lsKey(shared, key));
+    return v === null ? null : { value: v };
+  },
+  async set(key, value, shared){
+    if(HAS_REMOTE){ return await window.storage.set(key, value, shared); }
+    localStorage.setItem(lsKey(shared, key), value);
+    return true;
+  },
+  async delete(key, shared){
+    if(HAS_REMOTE){ return await window.storage.delete(key, shared); }
+    localStorage.removeItem(lsKey(shared, key));
+    return true;
+  },
+  async list(prefix, shared){
+    if(HAS_REMOTE){ return await window.storage.list(prefix, shared); }
+    const full = lsKey(shared, prefix);
+    const keys = [];
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.startsWith(full)){
+        keys.push(k.slice((LS_PREFIX + (shared?"pub::":"self::")).length));
+      }
+    }
+    return { keys };
+  }
+};
+
+const QUESTIONS = [
+  {
+    id: "q1",
+    scenario: "あるカフェチェーンが「もっと健康志向のメニューがほしいか」と客にアンケートしたところ、8割が「ほしい」と答えた。サラダボウルや低糖質メニューを導入したが、売れ続けたのは甘いフラペチーノや厚切りバタートースト。健康メニューは売れず撤退した。",
+    gap: "「健康メニューがほしい」と答えた → 実際は甘いものを買い続けた",
+    ask: "この客たちの本音（インサイト）は何だと思いますか？",
+    hint: "「ほしい」と答えるときの自分と、レジで注文するときの自分は同じ気分でしょうか。そもそも人はカフェに何を求めて来ている？"
+  },
+  {
+    id: "q4",
+    scenario: "ある書店チェーンが顧客調査で「品揃えを増やしてほしい」という声を受け、在庫を大幅に拡充した。しかし客足は伸びず、近隣で売上を伸ばしていたのは、品揃えはむしろ絞って「店主の手書きPOPと選書」で知られる小さな個人書店だった。",
+    gap: "「品揃えを増やして」と言った → 品揃えの少ない店に人が集まる",
+    ask: "わざわざ品揃えの少ない店に行く人たちの本音は何でしょう？",
+    hint: "選択肢が多いことは、本当に嬉しいことだろうか。本がほしいだけなら通販で済むのに、店に来るのはなぜ？"
+  },
+  {
+    id: "q_stroller",
+    scenario: "あるショッピングモールが、共働きで小さい子を連れた家族向けに調査をした。親たちは「ベビーカーで回りやすい広い通路がほしい」「カートとベビーカーを別々に押すのが大変」と答えた。モールは通路を拡張し、ベビーカーに買い物カゴを固定できる設備も導入した。ところが当の共働き家族は、結局その大型モールを避け、品揃えで劣るはずの「駅前の小さなスーパー＋ネットスーパー」の併用に流れていった。",
+    gap: "「ベビーカーで回りやすい広いモールがほしい」と言った → 回りにくいはずの小型スーパー＋通販に流れた",
+    ask: "大型モールを避けて、あえて小さい店と通販を組み合わせる共働き家族の本音は何でしょう？",
+    hint: "「回りやすさ」を求めていたはずなのに、なぜ広いモールを避けた？ 共働きの親にとって、買い物の時間は本当に「買い物」だけの時間だろうか。子連れの外出に、本当はどんな負担がかかっている？"
+  }
+];
+
+const STORAGE_PREFIX = "insight_ws2:";
+let currentName = "";
+
+/* モード表示 */
+(function showMode(){
+  const b = document.getElementById("modebadge");
+  if(HAS_REMOTE){
+    b.className = "modebadge shared";
+    b.innerHTML = '<span class="ic">🌐</span><span>共有モード：送信した回答はクラスのみんなと共有されます。</span>';
+  } else {
+    b.className = "modebadge local";
+    b.innerHTML = '<span class="ic">💾</span><span>この端末だけモード：回答はこのブラウザ内に保存されます（他の人とは共有されません）。みんなで共有するには、このファイルを Claude で「公開（publish）」してそのURLを配ってください。</span>';
+  }
+})();
+
+const nameInput = document.getElementById("username");
+async function loadName(){
+  try{
+    const r = await Store.get("insight_ws2_myname", false);
+    if(r && r.value){ currentName = r.value; nameInput.value = r.value; }
+  }catch(e){}
+}
+nameInput.addEventListener("input", async ()=>{
+  currentName = nameInput.value.trim();
+  try{ await Store.set("insight_ws2_myname", currentName, false); }catch(e){}
+});
+
+const hintToggle = document.getElementById("hintToggle");
+function applyHintVisibility(){
+  const show = hintToggle.checked;
+  document.querySelectorAll(".hintbox").forEach(h=>{
+    h.classList.toggle("hidden", !show);
+  });
+  try{ Store.set("insight_ws2_hint", show ? "1":"0", false); }catch(e){}
+}
+hintToggle.addEventListener("change", applyHintVisibility);
+
+const qContainer = document.getElementById("questions");
+const progressEl = document.getElementById("progress");
+
+QUESTIONS.forEach((q, i)=>{
+  const dot = document.createElement("div");
+  dot.className = "dot"; dot.id = "dot-"+q.id;
+  progressEl.appendChild(dot);
+
+  const card = document.createElement("div");
+  card.className = "q";
+  card.innerHTML = `
+    <div class="qnum">Q${i+1} / ${QUESTIONS.length}</div>
+    <p class="scenario">${q.scenario}</p>
+    <div class="gap">⚠️ ズレ：${q.gap}</div>
+    <p class="ask">${q.ask}</p>
+    <div class="hintbox" id="hint-${q.id}">💡 考える取っかかり：${q.hint}</div>
+    <textarea id="ta-${q.id}" placeholder="ここにあなたの推理を書いてください…"></textarea>
+    <label class="share-choice">
+      <input type="checkbox" id="share-${q.id}" checked>
+      <span class="switch"></span>
+      <span class="lbl">この回答を<span class="state" id="sharestate-${q.id}">共有する</span></span>
+    </label>
+    <div class="row">
+      <button class="submit" id="btn-${q.id}">回答を送信</button>
+      <span class="savednote" id="note-${q.id}">保存しました ✓</span>
+    </div>
+    <div class="reveal" id="reveal-${q.id}">
+      <h4>みんなの回答</h4>
+      <div id="answers-${q.id}"></div>
+    </div>
+  `;
+  qContainer.appendChild(card);
+
+  document.getElementById("btn-"+q.id).addEventListener("click", ()=>submitAnswer(q.id));
+  const sc = document.getElementById("share-"+q.id);
+  sc.addEventListener("change", ()=>{
+    document.getElementById("sharestate-"+q.id).textContent = sc.checked ? "共有する" : "共有しない";
+  });
+});
+
+async function submitAnswer(qid){
+  const ta = document.getElementById("ta-"+qid);
+  const text = ta.value.trim();
+  if(!currentName){ setStatus("先に名前を入力してください。"); nameInput.focus(); return; }
+  if(!text){ setStatus("回答を入力してください。"); ta.focus(); return; }
+
+  const willShare = document.getElementById("share-"+qid).checked;
+  const payload = JSON.stringify({name:currentName, text:text, t:Date.now(), shared:willShare});
+
+  try{
+    await Store.set(STORAGE_PREFIX + qid + ":self:" + currentName, payload, false);
+    const sharedKey = STORAGE_PREFIX + qid + ":pub:" + currentName;
+    if(willShare){
+      await Store.set(sharedKey, payload, true);
+    } else {
+      try{ await Store.delete(sharedKey, true); }catch(e){}
+    }
+    document.getElementById("note-"+qid).classList.add("show");
+    setTimeout(()=>document.getElementById("note-"+qid).classList.remove("show"), 2000);
+    document.getElementById("dot-"+qid).classList.add("done");
+    await revealAnswers(qid);
+    setStatus("");
+  }catch(e){
+    setStatus("保存に失敗しました。もう一度お試しください。");
+    console.error(e);
+  }
+}
+
+async function haveIAnswered(qid){
+  if(!currentName) return false;
+  try{
+    const r = await Store.get(STORAGE_PREFIX + qid + ":self:" + currentName, false);
+    return !!(r && r.value);
+  }catch(e){ return false; }
+}
+
+async function revealAnswers(qid){
+  const reveal = document.getElementById("reveal-"+qid);
+  const box = document.getElementById("answers-"+qid);
+  const mine = await haveIAnswered(qid);
+  if(!mine){ reveal.classList.remove("show"); return; }
+
+  let entries = [];
+  try{
+    const listed = await Store.list(STORAGE_PREFIX + qid + ":pub:", true);
+    if(listed && listed.keys){
+      for(const k of listed.keys){
+        try{
+          const r = await Store.get(k, true);
+          if(r && r.value){ entries.push(JSON.parse(r.value)); }
+        }catch(e){}
+      }
+    }
+  }catch(e){ console.error(e); }
+
+  const mineShown = entries.some(en=>en.name===currentName);
+  if(!mineShown){
+    try{
+      const r = await Store.get(STORAGE_PREFIX + qid + ":self:" + currentName, false);
+      if(r && r.value){ entries.push(JSON.parse(r.value)); }
+    }catch(e){}
+  }
+
+  entries.sort((a,b)=> (a.t||0)-(b.t||0));
+  box.innerHTML = "";
+  if(entries.length === 0){
+    box.innerHTML = `<div class="locked">まだ共有された回答がありません。</div>`;
+  } else {
+    entries.forEach(en=>{
+      const isMine = en.name===currentName;
+      const notShared = isMine && en.shared===false;
+      const d = document.createElement("div");
+      d.className = "ans" + (isMine ? " mine":"");
+      d.innerHTML = `<div class="who">${escapeHtml(en.name)}${isMine?"（あなた）":""}${notShared?' <span class="privateflag">※非共有・自分だけ表示</span>':""}</div>
+                     <div class="txt">${escapeHtml(en.text)}</div>`;
+      box.appendChild(d);
+    });
+  }
+  reveal.classList.add("show");
+}
+
+async function restoreState(){
+  for(const q of QUESTIONS){
+    if(await haveIAnswered(q.id)){
+      try{
+        const r = await Store.get(STORAGE_PREFIX + q.id + ":self:" + currentName, false);
+        if(r && r.value){
+          const data = JSON.parse(r.value);
+          document.getElementById("ta-"+q.id).value = data.text || "";
+          const sc = document.getElementById("share-"+q.id);
+          sc.checked = data.shared !== false;
+          document.getElementById("sharestate-"+q.id).textContent = sc.checked ? "共有する":"共有しない";
+          document.getElementById("dot-"+q.id).classList.add("done");
+        }
+      }catch(e){}
+      await revealAnswers(q.id);
+    }
+  }
+}
+
+document.getElementById("refreshBtn").addEventListener("click", async ()=>{
+  setStatus("読み込み中…");
+  for(const q of QUESTIONS){ await revealAnswers(q.id); }
+  setStatus("最新の回答を読み込みました。");
+  setTimeout(()=>setStatus(""), 2000);
+});
+
+document.getElementById("resetBtn").addEventListener("click", async ()=>{
+  if(!currentName){ setStatus("名前が未入力です。"); return; }
+  if(!confirm("あなたの回答（共有分・非共有分とも）をすべて削除します。よろしいですか？")) return;
+  for(const q of QUESTIONS){
+    try{ await Store.delete(STORAGE_PREFIX + q.id + ":self:" + currentName, false); }catch(e){}
+    try{ await Store.delete(STORAGE_PREFIX + q.id + ":pub:" + currentName, true); }catch(e){}
+    document.getElementById("ta-"+q.id).value = "";
+    document.getElementById("dot-"+q.id).classList.remove("done");
+    document.getElementById("reveal-"+q.id).classList.remove("show");
+    const sc = document.getElementById("share-"+q.id);
+    sc.checked = true;
+    document.getElementById("sharestate-"+q.id).textContent = "共有する";
+  }
+  setStatus("あなたの回答を削除しました。");
+  setTimeout(()=>setStatus(""), 2500);
+});
+
+function setStatus(s){ document.getElementById("status").textContent = s; }
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+(async function init(){
+  await loadName();
+  try{
+    const h = await Store.get("insight_ws2_hint", false);
+    if(h && h.value==="0"){ hintToggle.checked = false; }
+  }catch(e){}
+  applyHintVisibility();
+  if(currentName){ await restoreState(); }
+})();
+</script>
+</body>
+</html>
